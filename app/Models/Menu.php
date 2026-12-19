@@ -7,7 +7,6 @@ use Illuminate\Database\Eloquent\Model;
 class Menu extends Model
 {
     protected $table = 'menu';
-
     protected $primaryKey = 'id_menu';
 
     protected $fillable = [
@@ -17,6 +16,12 @@ class Menu extends Model
         'harga',
         'gambar',
         'status_ketersediaan',
+        'estimasi_permintaan',
+    ];
+
+    protected $casts = [
+        'harga' => 'decimal:2',
+        'estimasi_permintaan' => 'decimal:2',
     ];
 
     public function kategori()

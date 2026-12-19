@@ -22,9 +22,4 @@ class Pegawai extends Model
     protected $hidden = [
         'password',
     ];
-
-    public function setPasswordAttribute($value)
-    {
-        $this->attributes['password'] = bcrypt($value);
-    }
 }

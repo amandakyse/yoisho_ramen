@@ -11,11 +11,14 @@ class Pesanan extends Model
     protected $primaryKey = 'id_pesanan';
 
     protected $fillable = [
+        'id_customer',
+        'id_pegawai',
         'nomor_pesanan',
         'nomor_meja',
         'total_harga',
         'status_pesanan',
         'waktu_pesanan',
+        'catatan',
     ];
 
     protected $casts = [
@@ -23,6 +26,27 @@ class Pesanan extends Model
         'total_harga' => 'decimal:2',
     ];
 
+    // Relasi ke Customer
+    public function customer()
+    {
+        return $this->belongsTo(
+            Customer::class,
+            'id_customer',
+            'id_customer'
+        );
+    }
+
+    // Relasi ke Pegawai
+    public function pegawai()
+    {
+        return $this->belongsTo(
+            Pegawai::class,
+            'id_pegawai',
+            'id_pegawai'
+        );
+    }
+
+    // Relasi ke Detail Pesanan
     public function detailPesanan()
     {
         return $this->hasMany(
@@ -32,6 +56,7 @@ class Pesanan extends Model
         );
     }
 
+    // Relasi ke Pembayaran
     public function pembayaran()
     {
         return $this->hasOne(

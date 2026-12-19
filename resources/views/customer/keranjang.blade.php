@@ -70,6 +70,11 @@
             transition: opacity 0.4s ease, transform 0.4s ease;
         }
 
+        .alert.error {
+            background: #ffe5e5;
+            color: #b42323;
+        }
+
         .alert.hide {
             opacity: 0;
             transform: translateY(-8px);
@@ -195,6 +200,11 @@
             border-radius: 8px;
             text-decoration: none;
             font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .checkout:hover {
+            background: #6f1c1c;
         }
 
         .empty {
@@ -362,6 +372,12 @@
             </div>
         @endif
 
+        @if (session('error'))
+            <div class="alert error" id="error-alert">
+                {{ session('error') }}
+            </div>
+        @endif
+
         @if (count($keranjang) > 0)
 
             @foreach ($keranjang as $id => $item)
@@ -430,7 +446,7 @@
                     <span>Rp {{ number_format($total, 0, ',', '.') }}</span>
                 </div>
 
-                <a href="#" class="checkout">
+                <a href="{{ route('customer.checkout') }}" class="checkout">
                     Lanjut ke Checkout
                 </a>
             </div>
@@ -519,17 +535,20 @@
         });
 
         const alertBox = document.getElementById('success-alert');
+        const errorBox = document.getElementById('error-alert');
 
-        if (alertBox) {
-            setTimeout(() => {
-                alertBox.classList.add('hide');
-
+        [alertBox, errorBox].forEach(function(alert) {
+            if (alert) {
                 setTimeout(() => {
-                    alertBox.remove();
-                }, 400);
+                    alert.classList.add('hide');
 
-            }, 2500);
-        }
+                    setTimeout(() => {
+                        alert.remove();
+                    }, 400);
+
+                }, 2500);
+            }
+        });
     </script>
 
 </body>

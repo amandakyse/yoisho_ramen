@@ -4,12 +4,15 @@ namespace App\Http\Controllers\Kitchen;
 
 use App\Http\Controllers\Controller;
 use App\Models\Pesanan;
+use Illuminate\Support\Facades\DB;
 
 class KitchenController extends Controller
 {
+    // MENAMPILKAN PESANAN YANG SUDAH DIBAYAR
     public function index()
     {
         $pesanan = Pesanan::with([
+            'customer',
             'detailPesanan.menu',
             'pembayaran'
         ])
@@ -20,17 +23,23 @@ class KitchenController extends Controller
         return view('kitchen.dashboard', compact('pesanan'));
     }
 
+    // MENYELESAIKAN PESANAN
     public function selesai($id)
     {
-        $pesanan = Pesanan::findOrFail($id);
+        DB::transaction(function () use ($id) {
 
-        if ($pesanan->status_pesanan !== 'diproses') {
-            abort(422, 'Pesanan tidak sedang diproses.');
-        }
+            $pesanan = Pesanan::where('id_pesanan', $id)
+                ->lockForUpdate()
+                ->firstOrFail();
 
-        $pesanan->update([
-            'status_pesanan' => 'selesai',
-        ]);
+            if ($pesanan->status_pesanan !== 'diproses') {
+                abort(422, 'Pesanan tidak sedang diproses.');
+            }
+
+            $pesanan->update([
+                'status_pesanan' => 'selesai',
+            ]);
+        });
 
         return back()->with(
             'success',
